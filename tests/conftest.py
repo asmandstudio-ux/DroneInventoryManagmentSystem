@@ -46,6 +46,12 @@ def _migrate_db() -> None:
 
 @pytest.fixture
 async def client() -> AsyncClient:
+    # The app's async engine pools connections on the event loop it first ran on;
+    # pytest-asyncio gives each test its own loop, so dispose the pool first to
+    # force a reconnect on this test's loop (otherwise asyncpg raises
+    # "got Future attached to a different loop").
+    from app.db.session import engine
+    await engine.dispose()
     app = create_app()
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
