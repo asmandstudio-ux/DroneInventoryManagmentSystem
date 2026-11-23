@@ -49,7 +49,7 @@ async def test_presign_confirm_and_process_flow(client, monkeypatch):
 
         mission = await client.post(
             "/api/v1/missions",
-            json={"title": "M1", "description": "d", "priority": 1, "drone_id": "dji-m3e", "waypoints": {}},
+            json={"title": "Mission 1", "description": "d", "priority": 1, "drone_id": "dji-m3e", "waypoints": {}},
             headers=op_headers,
         )
         assert mission.status_code == 201, mission.text
@@ -128,7 +128,7 @@ async def test_uploads_confirm_enforces_owner_access(client, monkeypatch):
 
         mission = await client.post(
             "/api/v1/missions",
-            json={"title": "M2", "description": "d", "priority": 1, "drone_id": "dji-m3e", "waypoints": {}},
+            json={"title": "Mission 2", "description": "d", "priority": 1, "drone_id": "dji-m3e", "waypoints": {}},
             headers=owner_headers,
         )
         assert mission.status_code == 201, mission.text
@@ -176,7 +176,7 @@ async def test_scan_jobs_object_level_access(client):
 
     mission = await client.post(
         "/api/v1/missions",
-        json={"title": "M3", "description": "d", "priority": 1, "drone_id": "dji-m3e", "waypoints": {}},
+        json={"title": "Mission 3", "description": "d", "priority": 1, "drone_id": "dji-m3e", "waypoints": {}},
         headers=owner_headers,
     )
     assert mission.status_code == 201, mission.text

@@ -15,8 +15,8 @@ root = Path(__file__).resolve().parents[1]
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
-from app.main import create_app
-from app.core.config import settings
+from app.main import create_app  # noqa: E402 — imported after sys.path setup above
+from app.core.config import settings  # noqa: E402 — imported after sys.path setup above
 
 
 def _sync_database_url(async_url: str) -> str:
@@ -46,6 +46,12 @@ def _migrate_db() -> None:
 
 @pytest.fixture
 async def client() -> AsyncClient:
+    # The app's async engine pools connections on the event loop it first ran on;
+    # pytest-asyncio gives each test its own loop, so dispose the pool first to
+    # force a reconnect on this test's loop (otherwise asyncpg raises
+    # "got Future attached to a different loop").
+    from app.db.session import engine
+    await engine.dispose()
     app = create_app()
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:

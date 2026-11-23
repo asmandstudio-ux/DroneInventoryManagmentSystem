@@ -14,6 +14,10 @@ python-multipart>=0.0.9,<0.1
 
 python-jose[cryptography]>=3.3,<4.0
 passlib[bcrypt]>=1.7.4,<2.0
+# passlib 1.7.4 reads bcrypt.__about__.__version__, removed in bcrypt 4.1+, so a
+# newer bcrypt breaks password hashing at runtime ("password cannot be longer
+# than 72 bytes" even for short passwords). Cap bcrypt to the last 4.0.x release.
+bcrypt>=4.0,<4.1
 
 boto3>=1.34,<2.0
 tenacity>=8.2,<9.0
